@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연애에서 살아남기</title>
+<meta name="description" content="A Japanese Love Simulation · Adult Romantic Comedy · Multiple Endings">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ff9cc2; --gold-soft:#ffd3e4; --ink:#0d0b14; --panel:rgba(14,12,26,.74);
+  --line:rgba(255,156,194,.6); --text:#f6f1e7; --dim:#b9b3c4;
+  --asai:#7fd3e6; --amomo:#ff9d8f; --mang:#c3a6ff; --seok:#ffd27a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050409;color:var(--text);overflow:hidden;
+  font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font-family:inherit;color:inherit;cursor:pointer}
+
+/* ===== 화면 프레임 (16:9를 넘는 와이드 화면은 좌우 여백, 세로 화면은 꽉 채움) ===== */
+#stage{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);
+  width:min(100%, calc(100vh * 16 / 9));width:min(100%, calc(100dvh * 16 / 9));
+  overflow:hidden;background:#000;container-type:size;
+  font-size:17px;font-size:clamp(15px, min(3.1cqh, 4.3cqw), 23px)}
+
+/* 1층: 배경 */
+#bgs{position:absolute;inset:0;z-index:0;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s ease}
+.bg.on{opacity:1}
+#shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to top,rgba(5,4,12,.62) 0%,rgba(5,4,12,0) 42%),radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
+
+/* 2층: 캐릭터 */
+#chars{position:absolute;left:0;right:0;top:5%;bottom:0;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:2%;pointer-events:none}
+.char{height:100%;width:auto;min-width:0;max-width:78%;object-fit:contain;object-position:center bottom;
+  animation:cin .45s ease both;filter:drop-shadow(0 0 1.2em rgba(0,0,0,.45))}
+#chars.n2 .char{max-width:48%}
+#chars.n3 .char{max-width:32%}
+.char.raw{-webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 55%,transparent 100%)}
+@keyframes cin{from{opacity:0;transform:translateY(2.5%)}to{opacity:1;transform:none}}
+@media (max-aspect-ratio:1/1){#chars{top:6%;bottom:25%}}
+
+/* 3층: UI */
+#ui{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:1.1em;
+  padding:0 3% max(2.2cqh,env(safe-area-inset-bottom));pointer-events:none}
+#ui>*{pointer-events:auto}
+#choices{width:min(100%,780px);display:flex;flex-direction:column;gap:.6em;max-height:46cqh;overflow-y:auto}
+#choices:empty{display:none}
+.choice{width:100%;text-align:left;padding:.8em 1.1em;border-radius:.8em;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(40,32,60,.9),rgba(18,14,32,.92));color:var(--text);font-size:1em;line-height:1.4;
+  box-shadow:0 .3em 1em rgba(0,0,0,.4);transition:transform .15s,border-color .15s,background .15s;animation:cin .3s ease both}
+.choice:hover,.choice:focus-visible{transform:translateY(-2px);border-color:var(--gold);background:linear-gradient(180deg,rgba(70,52,96,.95),rgba(30,22,52,.95));outline:none}
+.choice .k{display:inline-block;min-width:1.4em;margin-right:.5em;color:var(--gold);font-weight:700}
+#dialog{position:relative;width:min(100%,1060px);min-height:clamp(92px,21cqh,190px);background:var(--panel);
+  border:1px solid var(--line);border-radius:1em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 .5em 2em rgba(0,0,0,.5);padding:1.15em 1.4em 1.1em;cursor:pointer}
+#namePlate{position:absolute;left:1.2em;top:0;transform:translateY(-55%);padding:.18em 1.1em;border-radius:2em;
+  background:#17122a;border:1px solid var(--np,var(--gold));color:var(--np,var(--gold));font-weight:700;letter-spacing:.04em;white-space:nowrap}
+#namePlate:empty{display:none}
+#text{max-height:30cqh;overflow-y:auto;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:1.04em}
+#dialog.nar #text{color:#dcd6e8;font-style:italic}
+#dialog.msg #text{background:rgba(255,255,255,.1);border-radius:.9em;padding:.55em .9em;border-left:.3em solid var(--np,var(--gold))}
+#caret{position:absolute;right:1.1em;bottom:.5em;color:var(--gold);font-size:.8em;opacity:0;animation:blink 1s infinite}
+#dialog.done #caret{opacity:1}
+#dialog.choosing #caret{display:none}
+@keyframes blink{50%{opacity:.15}}
+
+/* 상단 메뉴 */
+#topbar{position:absolute;top:0;right:0;z-index:6;padding:max(.6em,env(safe-area-inset-top)) .8em 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:.4em}
+.pill{padding:.38em .95em;border-radius:2em;border:1px solid var(--line);background:rgba(14,12,26,.7);color:var(--text);font-size:.82em;backdrop-filter:blur(4px)}
+.pill:hover{border-color:var(--gold)}
+#menuPanel{display:none;flex-direction:column;min-width:11em;padding:.4em;border-radius:.9em;background:rgba(14,12,26,.94);border:1px solid var(--line)}
+#menuPanel.open{display:flex}
+#menuPanel button{background:none;border:0;text-align:left;padding:.6em .8em;border-radius:.6em;font-size:.88em}
+#menuPanel button:hover{background:rgba(255,156,194,.14)}
+.title-mode #topbar,.title-mode #ui{display:none}
+.ending-mode #topbar,.ending-mode #ui{visibility:hidden}
+
+/* 타이틀 / 엔딩 오버레이 */
+.screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
+.screen.show{opacity:1;pointer-events:auto}
+#title{justify-content:space-between;padding:7cqh 5% max(5cqh,env(safe-area-inset-bottom));overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 14%,rgba(255,255,255,.55) 0,rgba(255,225,238,.0) 34%),
+    linear-gradient(180deg,rgba(255,196,222,.72) 0%,rgba(255,150,196,.38) 42%,rgba(150,48,110,.62) 100%)}
+#title::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;opacity:.22;
+  background:radial-gradient(circle at 50% 100%,transparent 38%,#fff 39%,#fff 42%,transparent 43%) 0 0/3.2em 1.6em,
+             radial-gradient(circle at 50% 100%,transparent 58%,#fff 59%,#fff 62%,transparent 63%) 0 0/3.2em 1.6em;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+#title>*{position:relative;z-index:2}
+#petals{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-8%;width:.9em;height:.7em;background:linear-gradient(135deg,#fff0f6,#ffadcc);
+  border-radius:150% 0 150% 0;opacity:.85;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4em,60cqh) rotate(200deg)}100%{transform:translate(-2em,118cqh) rotate(420deg)}}
+.title-mode #chars{top:24%;opacity:.92}
+@media (max-aspect-ratio:1/1){.title-mode #chars{top:30%;bottom:27%}#dialog{min-height:clamp(88px,15cqh,160px)}}
+#title .sub{margin:0 0 .8em;letter-spacing:.22em;font-size:.74em;color:#fff;text-shadow:0 0 .6em rgba(180,40,100,.8);text-transform:uppercase;text-align:center}
+#title h1{margin:0;font-family:'Black Han Sans','Gowun Dodum',sans-serif;font-weight:400;font-size:3.1em;line-height:1.15;text-align:center;
+  color:#fff;-webkit-text-stroke:.05em #e0457f;paint-order:stroke fill;text-shadow:0 .06em 0 #e0457f,0 .12em .5em rgba(150,30,90,.55)}
+#titleMenu{display:flex;flex-direction:column;gap:.55em;width:min(78%,19em)}
+.bigbtn{padding:.78em 1em;border-radius:2em;border:1px solid var(--line);background:rgba(60,18,48,.78);font-size:1em;font-weight:700;letter-spacing:.06em;transition:all .15s;backdrop-filter:blur(4px)}
+.bigbtn:hover,.bigbtn:focus-visible{border-color:#fff;background:rgba(150,40,100,.92);transform:translateY(-1px);outline:none}
+.bigbtn.primary{background:linear-gradient(180deg,#ff9cc2,#e0457f);color:#fff;border-color:#ffd3e4;text-shadow:0 1px 2px rgba(120,20,70,.6)}
+.bigbtn.primary:hover{background:linear-gradient(180deg,#ffb3d1,#ee5a92)}
+.bigbtn[hidden]{display:none}
+
+#endScreen{justify-content:center;gap:1.1em;padding:6cqh 6%;text-align:center;background:radial-gradient(ellipse at center,rgba(8,6,16,.72),rgba(4,3,10,.94))}
+#endScreen .badge{padding:.25em 1.2em;border-radius:2em;border:1px solid var(--gold);color:var(--gold);font-size:.82em;letter-spacing:.14em}
+#endScreen .new{color:#ff8fa3;font-weight:700;font-size:.8em;letter-spacing:.2em}
+#endScreen h2{margin:0;font-family:'Black Han Sans','Gowun Dodum',sans-serif;font-weight:400;font-size:2.3em;line-height:1.25;color:#fff;text-shadow:0 .1em .5em rgba(0,0,0,.8)}
+#endScreen p{margin:0;max-width:34em;line-height:1.7;color:#ddd6ea;word-break:keep-all}
+#endScreen .count{color:var(--dim);font-size:.82em}
+#endScreen .row{display:flex;flex-direction:column;gap:.55em;width:min(84%,20em);margin-top:.4em}
+
+/* 모달 */
+#modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.66);padding:4%}
+#modal.open{display:flex}
+#panel{width:min(100%,38em);max-height:100%;display:flex;flex-direction:column;border-radius:1em;background:#15112a;border:1px solid var(--line);box-shadow:0 1em 3em rgba(0,0,0,.6)}
+#panel header{display:flex;justify-content:space-between;align-items:center;padding:.8em 1.1em;border-bottom:1px solid rgba(255,156,194,.25);color:var(--gold);font-weight:700}
+#panel header button{background:none;border:0;font-size:1.3em;line-height:1;color:var(--text)}
+#panelBody{padding:1em 1.1em;overflow-y:auto;font-size:.92em;line-height:1.6;-webkit-user-select:text;user-select:text}
+#panelFoot{display:flex;gap:.6em;justify-content:flex-end;padding:.7em 1.1em;border-top:1px solid rgba(255,156,194,.2)}
+#panelFoot:empty{display:none}
+#panelFoot button{padding:.5em 1.2em;border-radius:.6em;border:1px solid var(--line);background:#241c40}
+#panelFoot button.primary{background:var(--gold);color:#3a0f26;border-color:var(--gold)}
+.logline{margin:0 0 .7em}
+.logline b{color:var(--gold);margin-right:.5em}
+.logline.choice-log{color:var(--gold-soft)}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.7em .8em;margin-bottom:.55em;border:1px solid rgba(255,156,194,.3);border-radius:.7em;background:rgba(255,255,255,.04)}
+.slot small{display:block;color:var(--dim)}
+.slot button{padding:.4em 1em;border-radius:.6em;border:1px solid var(--line);background:#241c40;white-space:nowrap}
+.slot button:disabled{opacity:.35;cursor:default}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.7em}
+.card{padding:.8em .9em;border-radius:.8em;border:1px solid rgba(255,156,194,.35);background:rgba(255,255,255,.05)}
+.card.locked{opacity:.55;border-style:dashed}
+.card h4{margin:.2em 0 .3em;font-size:1.02em;color:#fff}
+.card .t{font-size:.78em;color:var(--gold)}
+.card p{margin:0;font-size:.85em;color:#d3cce0}
+#toast{position:absolute;left:50%;bottom:30%;transform:translate(-50%,10px);z-index:60;padding:.55em 1.2em;border-radius:2em;background:rgba(10,8,20,.92);border:1px solid var(--line);font-size:.88em;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-aspect-ratio:1/1){#title h1{font-size:2.5em}#endScreen h2{font-size:1.9em}}
+</style>
+</head>
+<body>
+<div id="stage" class="title-mode">
+  <div id="bgs"><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div></div>
+  <div id="chars"></div>
+  <div id="shade"></div>
+
+  <div id="topbar">
+    <button class="pill" id="btnMenu" aria-haspopup="true" aria-expanded="false">☰ 메뉴</button>
+    <div id="menuPanel" role="menu">
+      <button data-act="save">💾 저장하기</button>
+      <button data-act="load">📂 불러오기</button>
+      <button data-act="log">📜 대사 기록</button>
+      <button data-act="dex">📖 엔딩 도감</button>
+      <button data-act="restart">🔄 처음부터 다시 시작</button>
+      <button data-act="title">🏠 타이틀로</button>
+    </div>
+  </div>
+
+  <div id="ui">
+    <div id="choices"></div>
+    <div id="dialog">
+      <div id="namePlate"></div>
+      <div id="text"></div>
+      <span id="caret">▼</span>
+    </div>
+  </div>
+
+  <section id="title" class="screen show">
+    <div id="petals"></div>
+    <div>
+      <p class="sub">A Japanese Love Simulation</p>
+      <h1>연애에서<br>살아남기</h1>
+    </div>
+    <div id="titleMenu">
+      <button class="bigbtn primary" id="tNew">처음부터 시작</button>
+      <button class="bigbtn" id="tCont" hidden>이어하기</button>
+      <button class="bigbtn" id="tLoad">불러오기</button>
+      <button class="bigbtn" id="tDex">엔딩 도감</button>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen">
+    <div class="new" id="endNew">NEW ENDING</div>
+    <div class="badge" id="endType"></div>
+    <h2 id="endTitle"></h2>
+    <p id="endDesc"></p>
+    <div class="count" id="endCount"></div>
+    <div class="row">
+      <button class="bigbtn primary" id="eAgain">다른 엔딩 찾아보기 (타이틀로)</button>
+      <button class="bigbtn" id="eRestart">처음부터 다시 시작</button>
+      <button class="bigbtn" id="eDex">엔딩 도감 보기</button>
+    </div>
+  </section>
+
+  <div id="modal"><div id="panel" role="dialog" aria-modal="true">
+    <header><span id="panelTitle"></span><button id="panelClose" aria-label="닫기">✕</button></header>
+    <div id="panelBody"></div><div id="panelFoot"></div>
+  </div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* =====================================================================
+   1. 이미지 파일명 (여기만 고치면 전체에 반영됨) — 폴더: ./images/
+   ===================================================================== */
+const IMG_DIR = './images/';
+
+const IMG = {                      // 캐릭터(스탠딩)
+  SEOK:       '등장석붕.png',
+  SEOK_BIKE:  '자전거붕.png',
+  SEOK_SMILE: '웃는석붕.png',
+  SEOK_CRY:   '우는석붕.png',
+  ASAI:       '아사이.png',
+  ASAI_SHY:   '수줍아사.png',
+  AMOMO:      '아모모.png',
+  AMOMO_SHY:  '수줍모모.png',
+  MANG:       '맹브닌.png',
+  MANG_SHY:   '수줍맹.png'
+};
+const BG = {                       // 배경 (확장자가 달라도 .jpg/.png/.webp 등을 자동으로 찾아봄)
+  AIRPORT:  '배경공항.jpg',
+  ALLEY:    '배경골목.jpg',
+  ACADEMY:  '배경어학원.jpg',
+  LOBBY:    '배경로비.jpg',
+  NIGHT:    '배경밤교실.jpg',
+  STORE:    '배경편의점.jpg',
+  CAFE:     '배경카페.jpg',
+  BAR:      '배경술집.jpg',
+  WALK:     '배경산책.jpg',
+  CITY:     '배경도시.jpg',
+  BENCH:    '배경벤치.jpg',
+  DORM:     '배경기숙사.jpg',
+  SUBWAY:   '배경전철.jpg',
+  ROOFTOP:  '배경옥상.jpg'
+};
+
+/* =====================================================================
+   2. 대사 작성 도우미
+      say(화자, 대사, 캐릭터)  nar(나레이션, 캐릭터)  msg(보낸이, 시간, 내용, 캐릭터)
+      캐릭터 인자: 생략=이전 유지 / null=숨김 / '파일' / ['왼쪽','가운데','오른쪽']
+   ===================================================================== */
+const say = (s, t, c) => (c === undefined ? { s, t } : { s, t, c });
+const nar = (t, c)    => (c === undefined ? { s: '', t } : { s: '', t, c });
+const msg = (s, time, t, c) => ({ s, t, time, kind: 'msg', c });
+
+/* =====================================================================
+   3. SCENES — 장면 / 대사 / 선택지 / 플래그
+      choices: { text, next, set:{플래그:값}, insert:[선택 직후 추가 대사] }
+   ===================================================================== */
+const SCENES = {
+
+  SC001: { title:'SC001 귀환한 남자', bg:BG.AIRPORT, lines:[
+    say('윤석붕','지진에서 살아남은 나란 남자, 윤석붕.', IMG.SEOK),
+    say('윤석붕','서른 살.'),
+    say('윤석붕','모태솔로.'),
+    say('윤석붕','그리고 세계 최고의 청소부가 되기 위해 이곳 일본에 돌아왔다.'),
+    say('윤석붕','물론 청소만 하러 온 건 아니다.'),
+    say('윤석붕','일본 여자들 딱 기다려라.'),
+    say('윤석붕','이번에는 반드시 한 명쯤은 꼬셔주마.'),
+    say('윤석붕','...일단 화장실부터 가야겠음.')
+  ], choices:[
+    { text:'남자는 자신감이지. 당당하게 걷는다.', next:'SC002',
+      insert:[ say('윤석붕','남자는 원래 행동으로 보여주는 거임.') ] },
+    { text:'일단 주변 화장실 위치부터 파악한다.', next:'SC002',
+      insert:[ say('윤석붕','화장실 위치 확인 완료. 이제야 마음이 놓임.'),
+               say('윤석붕','일단 화장실부터 다녀오겠음.') ] }
+  ]},
+
+  SC002: { title:'SC002 수상한 남자', bg:BG.ALLEY, lines:[
+    say('아사이','어?', IMG.ASAI),
+    say('아사이','저 사람 뭐지?'),
+    nar('자전거를 타고 지나가는 남자.', IMG.SEOK_BIKE),
+    nar('평범한 옷차림. 평범한 얼굴. 평범한 자전거.'),
+    nar('그런데...'),
+    nar('엉덩이 쪽에 하얀 무언가가 펄럭이고 있었다.'),
+    say('아사이','...휴지?', IMG.ASAI),
+    say('아사이','저걸 달고 다니는 사람이 있다고?'),
+    say('아사이','풉.'),
+    say('윤석붕','오늘 날씨 좋음. 역시 일본은 자전거 타기 좋은 나라임.', IMG.SEOK_BIKE),
+    say('윤석붕','...어? 방금 누가 웃은 것 같은데.'),
+    say('윤석붕','나한테 반한 건가?')
+  ], choices:[
+    { text:'뒤를 돌아본다.', next:'SC003',
+      insert:[ say('윤석붕','...아무도 없음. 바람이 웃은 거였나 봄.') ] },
+    { text:'못 본 척하고 계속 달린다.', next:'SC003',
+      insert:[ say('윤석붕','남자는 원래 뒤를 돌아보지 않는 거임.') ] }
+  ]},
+
+  SC003: { title:'SC003 첫눈에 반한 남자', bg:BG.ACADEMY, lines:[
+    say('윤석붕','저기요.', null),
+    say('아모모','네? 무슨 일이세요?', IMG.AMOMO),
+    say('윤석붕','혹시 여기서 일하시는 분이심?'),
+    say('아모모','네. 어학원에서 아르바이트하고 있어요.'),
+    say('윤석붕','아...'),
+    say('윤석붕','굉장히 아름다우심.'),
+    say('아모모','...네?'),
+    say('윤석붕','아, 아니. 방금 말은 취소하겠음.'),
+    say('아모모','후후. 괜찮아요. 처음 오셨어요?'),
+    say('윤석붕','네. 일본 여자와 대화하는 건 처음임.'),
+    say('아모모','일본어는요?'),
+    say('윤석붕','그것도 처음임.'),
+    say('아모모','...앞으로 조금 걱정되네요.'),
+    say('아모모','그래도 모르는 게 있으면 언제든 물어보세요.')
+  ], choices:[
+    { text:'연락처를 물어본다.', next:'SC004' },
+    { text:'일단 어학원 안내부터 부탁한다.', next:'SC004' },
+    { text:'다음에 커피라도 사드리고 싶다고 말한다.', next:'SC004', set:{ AMOMO_INTEREST:true } }
+  ]},
+
+  SC004: { title:'SC004 1층의 여자', bg:BG.LOBBY, lines:[
+    say('윤석붕','...어?', null),
+    say('윤석붕','설마.'),
+    say('윤석붕','맹브닌?', IMG.MANG),
+    say('맹브닌','...'),
+    say('윤석붕','야이. 쓰불 ㄴ! 너 여기 있었냐?'),
+    say('맹브닌','...'),
+    say('윤석붕','나 기억 안 남?'),
+    say('맹브닌','기억해.'),
+    say('윤석붕','와. 대단하네.'),
+    say('윤석붕','나도 너는 기억함. 아주 선명하게.'),
+    say('맹브닌','...'),
+    say('윤석붕','그때 자전거는 잘 탔냐?'),
+    nar('맹브닌은 대답하지 않는다.'),
+    nar('그녀는 잠시 석붕이를 바라보다 고개를 숙였다.'),
+    nar('그리고 아무 말 없이 계단을 올라갔다.'),
+    nar('석붕이는 한동안 그 자리에 서 있었다.')
+  ], choices:[
+    { text:'뒤따라가서 무슨 말이라도 한다.', next:'SC005', set:{ MANG_INTEREST:true } },
+    { text:'그냥 지나가게 둔다.', next:'SC005' },
+    { text:'다시는 마주치지 않았으면 좋겠다고 생각한다.', next:'SC005', set:{ MANG_DISTANCE:true } }
+  ]},
+
+  SC005: { title:'SC005 이상한 소문', bg:BG.NIGHT, lines:[
+    say('아모모','윤 씨, 오늘 수업은 어땠어요?', IMG.AMOMO),
+    say('윤석붕','훌륭했음.'),
+    say('아모모','이해는 하셨어요?'),
+    say('윤석붕','...'),
+    say('아모모','못 하셨군요.'),
+    say('윤석붕','일본어는 역시 어려움. 하지만 사랑은 국경을 초월함.'),
+    say('아모모','후후. 그건 맞는 말이네요.'),
+    say('윤석붕','혹시 오늘 퇴근하고 시간 있으심?'),
+    say('아모모','오늘은 조금 바빠서요.'),
+    nar('그때 문밖에서 누군가의 시선이 느껴진다.', IMG.MANG),
+    say('맹브닌','저 사람...'),
+    say('맹브닌','다른 여자가 있네...')
+  ], choices:[
+    { text:'아모모에게 다음 약속을 잡는다.', next:'SC006', set:{ AMOMO_INTEREST:true } },
+    { text:'맹브닌이 있는 쪽을 바라본다.', next:'SC006', set:{ MANG_INTEREST:true } },
+    { text:'둘 다 신경 쓰지 않고 집에 간다.', next:'SC006' }
+  ]},
+
+  SC006: { title:'SC006 편의점 앞의 우연', bg:BG.STORE, lines:[
+    say('아사이','저기요.', IMG.ASAI),
+    say('윤석붕','네?'),
+    say('아사이','혹시 그때 자전거 타던 사람 맞죠?'),
+    say('윤석붕','저를 아심?'),
+    say('아사이','엉덩이에 휴지 달고 다니던 사람.'),
+    say('윤석붕','...'),
+    say('윤석붕','알바노?'),
+    say('아사이','왜 그거 달고 다녀요?'),
+    say('윤석붕','일본 사람들은 참 관찰력이 좋음.'),
+    say('아사이','당신은 참 이상한 사람이네요.'),
+    nar('잠시 침묵.'),
+    say('아사이','근데 여기 자주 와요?'),
+    say('윤석붕','네. 화장실이 깨끗함.'),
+    say('아사이','...그게 이유예요?'),
+    say('윤석붕','중요한 문제임.')
+  ], choices:[
+    { text:'아사이에게 같이 산책하자고 한다.', next:'SC007', set:{ ASAI_INTEREST:true } },
+    { text:'왜 자신을 관찰했는지 물어본다.', next:'SC007', set:{ ASAI_CURIOSITY:true } },
+    { text:'웃으며 인사하고 돌아간다.', next:'SC007' }
+  ]},
+
+  SC007: { title:'SC007 따뜻한 저녁', bg:BG.CAFE, lines:[
+    say('아모모','결국 오셨네요.', IMG.AMOMO),
+    say('윤석붕','약속은 지키는 남자임.'),
+    say('아모모','제가 먼저 약속한 적은 없는데요?'),
+    say('윤석붕','마음속으로 약속했음.'),
+    say('아모모','정말 편한 성격이시네요.'),
+    say('윤석붕','아모모 씨는 원래 모든 사람한테 친절하심?'),
+    say('아모모','글쎄요. 친절하게 대하는 것과 좋아하는 건 다른 일이니까요.'),
+    say('윤석붕','...'),
+    say('아모모','윤 씨는 누군가를 좋아해 본 적 있어요?'),
+    say('윤석붕','없음.'),
+    say('아모모','한 번도요?'),
+    say('윤석붕','짝사랑은 많이 했음. 전부 상대방은 몰랐음.'),
+    say('아모모','그럼 이번에는 조금 더 솔직해져 봐요.'),
+    say('아모모','상대방이 알아차릴 수 있을 정도로요.')
+  ], choices:[
+    { text:'아모모 씨가 좋다고 솔직하게 말한다.', next:'SC008', set:{ AMOMO_SINCERE:true } },
+    { text:'아직 누군가를 좋아할 준비가 안 됐다고 말한다.', next:'SC008' },
+    { text:'농담으로 넘긴다.', next:'SC008' }
+  ]},
+
+  SC008: { title:'SC008 사라진 사람', bg:BG.LOBBY, lines:[
+    nar('며칠 뒤.', null),
+    nar('어학원 건물 밖에서 맹브닌을 다시 만났다.', IMG.MANG),
+    nar('이번에도 그녀는 혼자였다.'),
+    say('윤석붕','야.'),
+    say('맹브닌','...'),
+    say('윤석붕','너 그때 왜 도망갔냐?'),
+    say('맹브닌','...'),
+    say('윤석붕','아직도 말하기 싫음?'),
+    say('맹브닌','미안해.'),
+    say('윤석붕','그 말 한마디면 끝임?'),
+    say('맹브닌','아니.'),
+    say('윤석붕','그럼 뭔데.'),
+    nar('맹브닌은 고개를 숙인다.'),
+    say('맹브닌','그때 이야기... 나중에 해도 돼?'),
+    say('윤석붕','...'),
+    say('윤석붕','네 마음대로 하셈.')
+  ], choices:[
+    { text:'이번에는 끝까지 이야기를 들어보겠다고 한다.', next:'SC009', set:{ MANG_TRUST:true } },
+    { text:'사과만으로는 부족하다고 말한다.', next:'SC009', set:{ MANG_BOUNDARY:true } },
+    { text:'더 이상 엮이고 싶지 않다고 말한다.', next:'SC009', set:{ MANG_REJECT:true } }
+  ]},
+
+  SC009: { title:'SC009 세 사람의 저녁', bg:BG.BAR, lines:[
+    nar('어학원에서 열린 작은 교류 모임.', [IMG.ASAI, IMG.AMOMO, IMG.MANG]),
+    say('아모모','어? 윤 씨도 오셨네요.'),
+    say('윤석붕','저도 사회생활이라는 걸 함.'),
+    say('아사이','휴지도 달고 왔네요.'),
+    say('윤석붕','그건 이제 그만 이야기하셈.'),
+    say('아모모','두 분 아는 사이세요?'),
+    say('아사이','그냥 아는 사람이에요.'),
+    say('맹브닌','...'),
+    say('윤석붕','저기 있는 사람도 아는 사람임.'),
+    say('아사이','...아는 사람이 많으시네요.'),
+    say('아모모','그러게요. 인기가 많으신가 봐요.'),
+    say('윤석붕','역시 일녀가 짱이라능.'),
+    nar('웃음이 이어졌지만, 석붕이는 세 사람의 표정이 조금씩 달라졌다는 것을 알아차리지 못했다.'),
+    nar('아사이는 평소보다 말이 적었고, 아모모는 조용히 잔을 내려놓았다.'),
+    nar('맹브닌은 식사 내내 석붕이와 눈을 마주치지 않았다.')
+  ], choices:[
+    { text:'아사이 옆에 앉는다.', next:'SC010', set:{ DINNER_ASAI:true } },
+    { text:'아모모 옆에 앉는다.', next:'SC010', set:{ DINNER_AMOMO:true } },
+    { text:'맹브닌 옆에 앉는다.', next:'SC010', set:{ DINNER_MANG:true } }
+  ]},
+
+  SC010: { title:'SC010 집으로 돌아가는 길', bg:BG.WALK, lines:[
+    nar('모임이 끝난 후, 세 사람과 각각 헤어질 기회가 생겼다.', [IMG.ASAI, IMG.AMOMO, IMG.MANG]),
+    nar('누구와 조금 더 시간을 보낼 것인가.')
+  ], choices:[
+    { text:'아사이와 조금 더 걷는다.', next:'SC011' },
+    { text:'아모모를 집 근처까지 배웅한다.', next:'SC012' },
+    { text:'맹브닌에게 잠깐 이야기하자고 한다.', next:'SC013' }
+  ]},
+
+  SC011: { title:'SC011 아사이: 이상한 사람', bg:BG.CITY, lines:[
+    say('아사이','당신은 정말 이상해요.', IMG.ASAI),
+    say('윤석붕','칭찬으로 받아들이겠음.'),
+    say('아사이','칭찬 아니에요.'),
+    say('윤석붕','그래도 기분 좋음.'),
+    say('아사이','왜 그렇게까지 아무렇지 않게 행동해요?'),
+    say('윤석붕','사실은 별로 아무렇지 않지 않음.'),
+    say('아사이','...'),
+    say('윤석붕','나도 누군가랑 가까워지고 싶은데 방법을 모름.'),
+    say('아사이','그건 저도 마찬가지예요.')
+  ], choices:[
+    { text:'아사이의 손을 조심스럽게 잡는다.', next:'SC014', set:{ ASAI_COMMIT:true } },
+    { text:'지금처럼 천천히 알아가자고 말한다.', next:'SC014', set:{ ASAI_SLOW:true } },
+    { text:'아무 말 없이 헤어진다.', next:'SC014', set:{ ASAI_WITHDRAW:true } }
+  ]},
+
+  SC012: { title:'SC012 아모모: 어른의 거리', bg:BG.ALLEY, lines:[
+    say('아모모','여기까지 데려다주셔서 고마워요.', IMG.AMOMO),
+    say('윤석붕','별거 아님.'),
+    say('아모모','윤 씨는 가끔 어린아이 같아요.'),
+    say('윤석붕','서른 살임.'),
+    say('아모모','나이는 알고 있어요.'),
+    say('윤석붕','마음은 스물셋임.'),
+    say('아모모','그럼 저는 일곱 살이나 연상이네요.'),
+    say('윤석붕','나이는 숫자에 불과함.'),
+    say('아모모','그런 말은 가끔 책임을 피할 때도 쓰이죠.'),
+    nar('잠시 침묵.'),
+    say('아모모','윤 씨. 저를 정말 좋아하는 건가요?'),
+    say('윤석붕','...'),
+    say('아모모','아니면 외로워서 누군가가 필요한 건가요?')
+  ], choices:[
+    { text:'외로움이 아니라 아모모 씨가 좋다고 말한다.', next:'SC014', set:{ AMOMO_COMMIT:true } },
+    { text:'아직 내 마음을 잘 모르겠다고 말한다.', next:'SC014', set:{ AMOMO_UNSURE:true } },
+    { text:'대답을 피하고 돌아간다.', next:'SC014', set:{ AMOMO_AVOID:true } }
+  ]},
+
+  SC013: { title:'SC013 맹브닌: 자전거의 기억', bg:BG.BENCH, lines:[
+    say('윤석붕','이제 말해봐.', IMG.MANG),
+    say('맹브닌','그날...'),
+    say('맹브닌','먹을 것을 찾으러 갔어.'),
+    say('윤석붕','뭐?'),
+    say('맹브닌','당신이 화장실에 갔을 때. 주변에 먹을 게 없었어.'),
+    say('윤석붕','그래서 내 자전거를 타고 갔음?'),
+    say('맹브닌','응.'),
+    say('맹브닌','돌아오려고 했어. 그런데 길을 잃었어.'),
+    say('윤석붕','...'),
+    say('맹브닌','너무 무서웠어. 어디로 가야 할지도 몰랐어.'),
+    say('윤석붕','나는 네가 나를 버리고 도망간 줄 알았음.'),
+    say('맹브닌','나도 당신이 나를 찾지 않을 줄 알았어.'),
+    say('윤석붕','...'),
+    say('맹브닌','그런데 다시 만나서 다행이야.')
+  ], choices:[
+    { text:'이제라도 이야기해 줘서 고맙다고 한다.', next:'SC014', set:{ MANG_FORGIVE:true } },
+    { text:'이해는 하지만 아직 용서할 수 없다고 한다.', next:'SC014', set:{ MANG_UNRESOLVED:true } },
+    { text:'더 이상 과거를 이야기하고 싶지 않다고 한다.', next:'SC014', set:{ MANG_CLOSE:true } }
+  ]},
+
+  SC014: { title:'SC014 도착한 세 개의 메시지', bg:BG.DORM, lines:[
+    nar('밤 11시 42분.', null),
+    nar('샤워를 마친 석붕이는 침대에 누웠다.'),
+    nar('스마트폰 화면에 메시지 세 개가 떠 있었다.'),
+    msg('아사이','22:51','오늘은 조금 재미있었어요. 다음에 또 봐요.', IMG.ASAI),
+    msg('아모모','23:08','오늘 집에 잘 들어가셨어요? 감기 조심하세요.', IMG.AMOMO),
+    msg('맹브닌','23:31','오늘 이야기 들어줘서 고마워.', IMG.MANG),
+    say('윤석붕','...', null),
+    say('윤석붕','헤응 이게 알파메일의 삶...?'),
+    say('윤석붕','셋 다 답장하면 안 되는 거임?'),
+    say('윤석붕','...아마 안 될 것 같음.')
+  ], choices:[
+    { text:'아사이에게 답장한다.', next:'SC015', set:{ FINAL_TARGET:'ASAI' } },
+    { text:'아모모에게 답장한다.', next:'SC015', set:{ FINAL_TARGET:'AMOMO' } },
+    { text:'맹브닌에게 답장한다.', next:'SC015', set:{ FINAL_TARGET:'MANG' } }
+  ]},
+
+  SC015: { title:'SC015 마음의 방향', bg:BG.NIGHT, lines:[
+    nar('석붕이는 창문을 열었다.', null),
+    nar('멀리서 자전거가 지나가는 소리가 들렸다.'),
+    nar('누군가를 좋아한다는 건 생각보다 어려운 일이었다.'),
+    nar('잘해주고 싶지만 어떻게 해야 할지 모르겠고, 다가가고 싶지만 거절당할까 두려웠다.'),
+    nar('그런데 한 가지는 알 것 같았다.'),
+    nar('누군가를 선택한다는 건 나머지 사람들에게도 책임을 져야 한다는 뜻이었다.')
+  ], choices:[
+    { text:'내가 선택한 사람에게 진심을 다한다.', next:'SC016', set:{ EXCLUSIVE_COMMITMENT:true } },
+    { text:'아직 결정하지 못했다. 모두와 적당히 지내겠다.', next:'SC017', set:{ MULTI_RELATIONSHIP:true } },
+    { text:'연애는 나중 문제다. 내 생활부터 정리하겠다.', next:'SC017', set:{ SELF_FIRST:true } }
+  ]},
+
+  // FINAL_TARGET에 따라 3가지 버전으로 출력
+  SC016: { title:'SC016 마지막 약속', bg:BG.WALK, next:'SC018', lines:(f) => {
+    if (f.FINAL_TARGET === 'ASAI') return [
+      say('아사이','정말 저를 선택한 거예요?', [IMG.ASAI_SHY, IMG.SEOK_SMILE]),
+      say('윤석붕','응. 맞음.'),
+      say('아사이','후회하지 않을 자신 있어요?'),
+      say('윤석붕','후회는 나중에 하는 거임.'),
+      say('아사이','...바보 같네요.'),
+      say('윤석붕','그건 인정함.'),
+      say('아사이','그래도 나쁘지 않아요.'),
+      say('아사이','내일도 같이 걸을래요?')
+    ];
+    if (f.FINAL_TARGET === 'AMOMO') return [
+      say('아모모','저를 선택한 이유가 뭔가요?', [IMG.AMOMO_SHY, IMG.SEOK_SMILE]),
+      say('윤석붕','처음 봤을 때부터 좋았음.'),
+      say('아모모','그게 전부예요?'),
+      say('윤석붕','아니. 나를 챙겨주는 것도 좋았고, 같이 있으면 편했음.'),
+      say('아모모','저는 윤 씨가 조금 걱정돼요.'),
+      say('윤석붕','왜임?'),
+      say('아모모','너무 서툴러서요.'),
+      say('윤석붕','배우면 됨.'),
+      say('아모모','후후. 그럼 천천히 배워봐요.')
+    ];
+    return [
+      say('맹브닌','나를 선택해도 괜찮아?', [IMG.MANG_SHY, IMG.SEOK_SMILE]),
+      say('윤석붕','그걸 왜 나한테 물어봄?'),
+      say('맹브닌','나는 당신에게 상처를 줬어.'),
+      say('윤석붕','알고 있음.'),
+      say('맹브닌','그래도?'),
+      say('윤석붕','과거가 없어지는 건 아니잖아.'),
+      say('맹브닌','...'),
+      say('윤석붕','그러니까 이번에는 도망가지 마.'),
+      say('맹브닌','응.'),
+      say('맹브닌','노력할게.')
+    ];
+  }},
+
+  SC017: { title:'SC017 관계를 미루다', bg:BG.DORM, lines:[
+    say('윤석붕','일단 자고 생각하겠음.', null),
+    say('윤석붕','사람 마음이라는 게 참 어려움.'),
+    say('윤석붕','근데 오늘 수업 몇 시였지?'),
+    say('윤석붕','...'),
+    say('윤석붕','지각임.')
+  ], choices:[
+    { text:'씻고 어학원으로 간다.', next:'END007',
+      insert:[ say('윤석붕','지각은 면했음. 근데 연애는 아직 못 했음.') ] },
+    { text:'5분만 더 잔다.', next:'END007',
+      insert:[ say('윤석붕','...5분이 아니었음. 연애보다 수면이 먼저임.') ] }
+  ]},
+
+  // 플레이어에게 보이지 않는 내부 판정 장면 → judgeEnding() 결과로 이동
+  SC018: { title:'SC018 엔딩 판정', judge:true }
+};
+
+/* =====================================================================
+   4. ENDINGS — 엔딩 정의 + 판정 로직
+   ===================================================================== */
+const ENDINGS = {
+  END001: { title:'불편한 게 좋다', type:'해피 엔딩', who:'아사이', bg:BG.SUBWAY,
+    desc:'아사이는 석붕이와 함께하는 시간이 늘어나면서 조금씩 마음을 연다.',
+    lines:[
+      nar('아사이는 석붕이와 함께하는 시간이 늘어나면서 조금씩 마음을 연다.', IMG.ASAI_SHY),
+      say('아사이','내일은 휴지 좀 떼고 나와요.'),
+      say('윤석붕','...그건 사랑의 표현임?', [IMG.ASAI_SHY, IMG.SEOK_SMILE])
+    ]},
+  END002: { title:'관찰 종료', type:'씁쓸한 엔딩', who:'아사이', bg:BG.SUBWAY,
+    desc:'아사이는 더 이상 석붕이를 관찰하지 않는다.',
+    lines:[
+      nar('아사이는 더 이상 석붕이를 관찰하지 않는다.', IMG.ASAI),
+      say('아사이','처음에는 정말 재미있는 사람이라고 생각했어요.'),
+      say('아사이','그런데 이제는 별로 궁금하지 않네요.')
+    ]},
+  END003: { title:'천천히, 우리답게', type:'해피 엔딩', who:'아모모', bg:BG.SUBWAY,
+    desc:'아모모는 석붕이의 서툰 진심을 받아들인다. 두 사람은 급하게 관계를 정의하지 않고 서로의 일상을 공유하기 시작한다.',
+    lines:[
+      nar('아모모는 석붕이의 서툰 진심을 받아들인다. 두 사람은 급하게 관계를 정의하지 않고 서로의 일상을 공유하기 시작한다.', IMG.AMOMO_SHY),
+      say('아모모','내일도 같이 밥 먹을까요?'),
+      say('윤석붕','매일 먹을 수 있음.', [IMG.AMOMO_SHY, IMG.SEOK_SMILE]),
+      say('아모모','그럼 식비는 반반이에요.'),
+      say('윤석붕','...사랑에도 현실이 있음.')
+    ]},
+  END004: { title:'좋은 사람으로 남을게요', type:'배드 엔딩', who:'아모모', bg:BG.SUBWAY,
+    desc:'아모모는 석붕이를 싫어하지 않는다. 다만 자신이 외로울 때만 찾는 사람이 되고 싶지는 않다고 말한다.',
+    lines:[
+      nar('아모모는 석붕이를 싫어하지 않는다. 다만 자신이 외로울 때만 찾는 사람이 되고 싶지는 않다고 말한다.', IMG.AMOMO),
+      say('아모모','윤 씨는 좋은 사람이에요.'),
+      say('아모모','하지만 좋은 사람이라고 해서 반드시 함께해야 하는 건 아니잖아요.')
+    ]},
+  END005: { title:'다시는 도망가지 마', type:'화해 엔딩', who:'맹브닌', bg:BG.SUBWAY,
+    desc:'두 사람은 과거의 일을 완전히 지우지는 못하지만, 서로의 이야기를 다시 들어보기로 한다.',
+    lines:[
+      nar('두 사람은 과거의 일을 완전히 지우지는 못하지만, 서로의 이야기를 다시 들어보기로 한다.', IMG.MANG_SHY),
+      say('맹브닌','나 이번에는 도망가지 않을게.'),
+      say('윤석붕','그럼 됐음.', [IMG.MANG_SHY, IMG.SEOK_SMILE]),
+      say('맹브닌','자전거도 돌려줄게.'),
+      say('윤석붕','...그거 아직도 가지고 있었음?')
+    ]},
+  END006: { title:'돌려받지 못한 자전거', type:'배드 엔딩', who:'맹브닌', bg:BG.SUBWAY,
+    desc:'맹브닌은 석붕이에게 고맙다는 말을 남기고 다른 지역으로 떠난다.',
+    lines:[
+      nar('맹브닌은 석붕이에게 고맙다는 말을 남기고 다른 지역으로 떠난다.', IMG.MANG),
+      say('맹브닌','당신을 다시 만나서 좋았어.'),
+      say('윤석붕','...'),
+      say('맹브닌','안녕.'),
+      say('윤석붕','이번에는 자전거 가져가지 마라.'),
+      nar('그녀는 웃었지만 돌아보지 않았다.', null)
+    ]},
+  END007: { title:'세계 최고의 청소부', type:'솔로 · 새로운 시작', who:'솔로', bg:BG.ROOFTOP,
+    desc:'세 사람과의 관계는 모두 애매하게 끝난다. 석붕이는 누군가를 선택하지 못한 자신을 돌아보고, 일본 생활에 집중하기로 한다.',
+    lines:[
+      nar('세 사람과의 관계는 모두 애매하게 끝난다. 석붕이는 누군가를 선택하지 못한 자신을 돌아보고, 일본 생활에 집중하기로 한다.', null),
+      say('윤석붕','연애는 어렵음.', IMG.SEOK_CRY),
+      say('윤석붕','역시 사람은 자기 할 일을 해야 함.'),
+      say('윤석붕','오늘부터 세계 최고의 청소부가 되겠음.'),
+      say('윤석붕','...근데 화장실 청소는 누가 함?'),
+      nar('청소 도구를 들고 출근하는 석붕이의 뒷모습이 멀어진다.', null)
+    ]}
+};
+const ENDING_ORDER = ['END001','END002','END003','END004','END005','END006','END007'];
+
+/* 엔딩 판정 (SC018). 우선순위: ①SELF_FIRST ②MULTI_RELATIONSHIP ③FINAL_TARGET ④진심 조건
+   - 관심 표현 플래그(ASAI_INTEREST, AMOMO_INTEREST 등)만으로는 해피 엔딩이 되지 않음
+   - 맹브닌: TRUST/FORGIVE가 있어도 MANG_REJECT/MANG_CLOSE를 골랐다면 배드 엔딩(END006) */
+function judgeEnding(f) {
+  if (f.SELF_FIRST) return 'END007';
+  if (f.MULTI_RELATIONSHIP) return 'END007';
+  const exclusive = !!f.EXCLUSIVE_COMMITMENT;
+  switch (f.FINAL_TARGET) {
+    case 'ASAI':
+      return (exclusive && (f.ASAI_COMMIT || f.ASAI_SLOW)) ? 'END001' : 'END002';
+    case 'AMOMO':
+      return (exclusive && f.AMOMO_SINCERE && f.AMOMO_COMMIT) ? 'END003' : 'END004';
+    case 'MANG':
+      return (exclusive && (f.MANG_TRUST || f.MANG_FORGIVE) && !f.MANG_REJECT && !f.MANG_CLOSE) ? 'END005' : 'END006';
+  }
+  return 'END007';
+}
+
+/* 타이틀 화면 설정 */
+const TITLE_BG = BG.CITY;
+const TITLE_CHARS = [IMG.ASAI, IMG.AMOMO, IMG.MANG];
+const START_SCENE = 'SC001';
+
+/* 화자별 이름표 색상 */
+const SPEAKER_COLOR = { '윤석붕':'var(--seok)', '아사이':'var(--asai)', '아모모':'var(--amomo)', '맹브닌':'var(--mang)' };
+</script>
+
+<script>
+/* =====================================================================
+   5. 엔진 (게임 진행 / 이미지 로딩 / 저장)
+   ===================================================================== */
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const stage = $('#stage'), charsEl = $('#chars'), choicesEl = $('#choices'),
+      dialog = $('#dialog'), textEl = $('#text'), plateEl = $('#namePlate'),
+      modal = $('#modal'), menuPanel = $('#menuPanel');
+
+/* ---------- localStorage (막혀 있어도 메모리로 동작) ---------- */
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return mem[k] ?? null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k] = v; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){ delete mem[k]; } }
+};
+const KEY = { auto:'yeonae.save.auto', slot:(n)=>'yeonae.save.'+n, end:'yeonae.endings' };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 이미지 로더 (대소문자/확장자/유니코드 정규화/누락 대응) ---------- */
+const cache = new Map();
+const memo = (k, fn) => { if (!cache.has(k)) cache.set(k, fn()); return cache.get(k); };
+const encName = (n) => encodeURIComponent(n).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+function candidates(name) {
+  const m = String(name).match(/^(.*?)(?:\.([A-Za-z0-9]+))?$/);
+  const stem = m[1], ext = (m[2] || '').toLowerCase();
+  const exts = [ext, 'jpg', 'jpeg', 'png', 'webp', 'gif'].filter((v,i,a) => v && a.indexOf(v) === i);
+  const stems = [stem, stem.normalize('NFC'), stem.normalize('NFD'), stem.toLowerCase()].filter((v,i,a) => a.indexOf(v) === i);
+  const out = [];
+  exts.forEach(e => stems.forEach(s => out.push(s + '.' + e)));
+  exts.forEach(e => out.push(stem + '.' + e.toUpperCase()));
+  return out.filter((v,i,a) => a.indexOf(v) === i).map(f => IMG_DIR + encName(f));
+}
+function tryLoad(url) {
+  return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+}
+async function loadFirst(name) {
+  for (const u of candidates(name)) { const i = await tryLoad(u); if (i) return i; }
+  return null;
+}
+/* 검은 배경이 칠해진 캐릭터 PNG는 가장자리에서부터 검은색을 투명하게 지움 (머리카락 등 내부는 보존) */
+async function keyOutBlack(img) {
+  try {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const im = cx.getImageData(0, 0, w, h), d = im.data, TH = 12;
+    const dark = (p) => d[p+3] > 200 && d[p] <= TH && d[p+1] <= TH && d[p+2] <= TH;
+    const corners = [0, (w-1)*4, (h-1)*w*4, ((h-1)*w + w-1)*4];
+    if (!corners.some(dark)) return { url: img.src };          // 이미 투명 배경
+    const vis = new Uint8Array(w*h), stack = new Int32Array(w*h); let sp = 0;
+    const push = (x, y) => { const k = y*w + x; if (vis[k] || !dark(k*4)) return; vis[k] = 1; stack[sp++] = k; };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h-1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w-1, y); }
+    while (sp) {
+      const k = stack[--sp], x = k % w, y = (k / w) | 0;
+      if (x > 0) push(x-1, y); if (x < w-1) push(x+1, y);
+      if (y > 0) push(x, y-1); if (y < h-1) push(x, y+1);
+    }
+    for (let k = 0; k < vis.length; k++) if (vis[k]) d[k*4+3] = 0;
+    cx.putImageData(im, 0, 0);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    return blob ? { url: URL.createObjectURL(blob) } : { err: true };
+  } catch (e) { return { err: true }; }                          // file:// 등에서 캔버스 접근이 막힌 경우
+}
+const resolveBg = (name) => memo('b:' + name, async () => { const i = await loadFirst(name); return i ? i.src : null; });
+const resolveChar = (name) => memo('c:' + name, async () => {
+  const i = await loadFirst(name); if (!i) return null;
+  const k = await keyOutBlack(i);
+  return k.err ? { url: i.src, raw: true } : k;
+});
+function fallbackGradient(name) {
+  let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `linear-gradient(160deg,hsl(${h} 35% 24%),hsl(${(h+50)%360} 40% 9%))`;
+}
+
+/* ---------- 화면 레이어 제어 ---------- */
+const bgEls = [$('#bgA'), $('#bgB')]; let bgFront = 0, curBg = null, bgTok = 0, bgZ = 1;
+function setBg(name) {
+  if (!name || name === curBg) return;
+  curBg = name; const tok = ++bgTok;
+  resolveBg(name).then(url => {
+    if (tok !== bgTok) return;
+    const nxt = bgEls[1 - bgFront], prv = bgEls[bgFront];
+    nxt.style.backgroundImage = url ? `url("${url}")` : fallbackGradient(name);
+    nxt.style.zIndex = ++bgZ; nxt.classList.add('on'); bgFront = 1 - bgFront;
+    setTimeout(() => { if (prv !== bgEls[bgFront]) prv.classList.remove('on'); }, 700);
+  });
+}
+let curCharKey = '', chTok = 0;
+async function setChars(c) {
+  const list = c ? (Array.isArray(c) ? c : [c]) : [];
+  const key = list.join('|'); if (key === curCharKey) return;
+  curCharKey = key; const tok = ++chTok;
+  const res = await Promise.all(list.map(resolveChar));
+  if (tok !== chTok) return;
+  charsEl.innerHTML = '';
+  const ok = res.filter(Boolean);
+  charsEl.className = ok.length >= 3 ? 'n3' : ok.length === 2 ? 'n2' : 'n1';
+  ok.forEach(r => {
+    const im = new Image(); im.className = 'char' + (r.raw ? ' raw' : ''); im.alt = ''; im.draggable = false; im.src = r.url;
+    charsEl.appendChild(im);
+  });
+}
+function assetsOf(def) {
+  const out = []; if (!def) return out;
+  const lists = typeof def.lines === 'function'
+    ? ['ASAI','AMOMO','MANG'].map(t => def.lines({ FINAL_TARGET: t })) : [def.lines || []];
+  if (def.bg) out.push(['b', def.bg]);
+  lists.forEach(ls => ls.forEach(l => { if (l.bg) out.push(['b', l.bg]); if (l.c) [].concat(l.c).forEach(n => out.push(['c', n])); }));
+  return out;
+}
+function preload(id) {
+  const def = SCENES[id] || ENDINGS[id]; if (!def) return;
+  try { assetsOf(def).forEach(([k, n]) => (k === 'b' ? resolveBg(n) : resolveChar(n))); } catch (e) {}
+}
+
+/* ---------- 상태 ---------- */
+let st = null, typing = null, curFull = '';
+const newState = () => ({ scene:null, lines:[], idx:0, choices:null, next:null, flags:{}, hist:[], log:[],
+                          bg:null, ch:[], phase:'play', isEnding:false });
+
+/* ---------- 대사 출력 ---------- */
+function speakerColor(s) { return SPEAKER_COLOR[s] || 'var(--gold)'; }
+function applyLine(l) {
+  const isNar = !l.s;
+  dialog.classList.toggle('nar', isNar);
+  dialog.classList.toggle('msg', l.kind === 'msg');
+  dialog.style.setProperty('--np', speakerColor(l.s));
+  plateEl.textContent = isNar ? '' : (l.kind === 'msg' ? `💬 ${l.s} · ${l.time}` : l.s);
+  curFull = l.t;
+}
+function stopTyping() { if (typing) { clearInterval(typing); typing = null; } }
+function typeText(onDone) {
+  stopTyping(); dialog.classList.remove('done'); textEl.textContent = '';
+  const chars = [...curFull]; let i = 0;
+  typing = setInterval(() => {
+    i++; textEl.textContent = chars.slice(0, i).join('');
+    if (i >= chars.length) { finishTyping(); }
+  }, 26);
+}
+function finishTyping() {
+  if (!typing && textEl.textContent === curFull) { return; }
+  stopTyping(); textEl.textContent = curFull; dialog.classList.add('done');
+  if (st && st.phase === 'play' && st.idx === st.lines.length - 1 && st.choices) showChoices();
+}
+function showLine(restore) {
+  const l = st.lines[st.idx];
+  if (l.bg) { setBg(l.bg); st.bg = l.bg; }
+  if ('c' in l) { st.ch = l.c ? [].concat(l.c) : []; setChars(l.c); }
+  applyLine(l);
+  if (!restore) { st.log.push({ s: l.s, t: l.t }); if (st.log.length > 160) st.log.shift(); }
+  st.phase = 'play'; hideChoices(); typeText(); autosave();
+}
+
+/* ---------- 장면 진행 ---------- */
+function enterScene(id) {
+  const def = SCENES[id] || ENDINGS[id];
+  if (!def) { toast('장면을 찾을 수 없음: ' + id); return goTitle(); }
+  if (def.judge) return enterScene(judgeEnding(st.flags));
+  st.scene = id; st.isEnding = !!ENDINGS[id];
+  st.lines = clone(typeof def.lines === 'function' ? def.lines(st.flags) : (def.lines || []));
+  st.idx = 0; st.choices = def.choices ? clone(def.choices) : null; st.next = def.next || null; st.phase = 'play';
+  if (def.bg) { setBg(def.bg); st.bg = def.bg; }
+  [ ...(def.choices || []).map(c => c.next), def.next ].filter(Boolean).forEach(n => {
+    const d = SCENES[n] || ENDINGS[n]; if (d && d.judge) ENDING_ORDER.forEach(preload); else preload(n);
+  });
+  if (!st.lines.length) return finishScene();
+  showLine();
+}
+function advance() {
+  if (!st || st.phase !== 'play') return;
+  if (typing) { finishTyping(); return; }
+  if (st.idx < st.lines.length - 1) { st.idx++; showLine(); } else finishScene();
+}
+function finishScene() {
+  if (st.choices) showChoices();
+  else if (st.isEnding) showEnding(st.scene, true);
+  else if (st.next) enterScene(st.next);
+}
+function hideChoices() { choicesEl.innerHTML = ''; dialog.classList.remove('choosing'); }
+function showChoices() {
+  if (st.phase === 'choice' && choicesEl.children.length) return;
+  st.phase = 'choice'; stopTyping(); textEl.textContent = curFull;
+  dialog.classList.add('done', 'choosing'); choicesEl.innerHTML = '';
+  st.choices.forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'choice';
+    b.innerHTML = `<span class="k">${i + 1}</span>${esc(c.text)}`;
+    b.style.animationDelay = (i * 60) + 'ms';
+    b.addEventListener('click', (e) => { e.stopPropagation(); choose(i); });
+    choicesEl.appendChild(b);
+  });
+  autosave();
+}
+function choose(i) {
+  if (!st || st.phase !== 'choice') return;
+  const c = st.choices[i]; if (!c) return;
+  if (c.set) Object.assign(st.flags, c.set);
+  st.hist.push({ scene: st.scene, choice: c.text });
+  st.log.push({ s: '▶', t: c.text, k: 'choice' });
+  hideChoices();
+  if (c.insert && c.insert.length) {
+    st.lines = clone(c.insert); st.idx = 0; st.choices = null; st.next = c.next; st.isEnding = false;
+    showLine();
+  } else enterScene(c.next);
+}
+
+/* ---------- 엔딩 / 도감 ---------- */
+function getEndings() { try { return JSON.parse(store.get(KEY.end)) || {}; } catch (e) { return {}; } }
+function showEnding(id, record) {
+  const e = ENDINGS[id]; st.phase = 'ended'; st.scene = id; stopTyping();
+  let isNew = false;
+  if (record) { const rec = getEndings(); if (!rec[id]) { rec[id] = Date.now(); isNew = true; store.set(KEY.end, JSON.stringify(rec)); } }
+  store.del(KEY.auto);
+  const n = Object.keys(getEndings()).length;
+  $('#endNew').style.display = isNew ? '' : 'none';
+  $('#endType').textContent = `${e.who} · ${e.type}`;
+  $('#endTitle').textContent = e.title;
+  $('#endDesc').textContent = e.desc;
+  $('#endCount').textContent = `도달한 엔딩 ${n} / ${ENDING_ORDER.length}`;
+  stage.classList.add('ending-mode');
+  setTimeout(() => $('#endScreen').classList.add('show'), 350);
+}
+function openDex() {
+  const rec = getEndings(), n = Object.keys(rec).length;
+  const cards = ENDING_ORDER.map((id, i) => {
+    const e = ENDINGS[id];
+    return rec[id]
+      ? `<div class="card"><div class="t">ENDING ${String(i+1).padStart(2,'0')} · ${esc(e.who)} · ${esc(e.type)}</div><h4>${esc(e.title)}</h4><p>${esc(e.desc)}</p></div>`
+      : `<div class="card locked"><div class="t">ENDING ${String(i+1).padStart(2,'0')} · ${esc(e.who)}</div><h4>? ? ?</h4><p>아직 도달하지 못한 엔딩</p></div>`;
+  }).join('');
+  openModal(`엔딩 도감 (${n} / ${ENDING_ORDER.length})`, `<div class="dex">${cards}</div>`, [
+    { label:'도감 초기화', fn:() => confirmBox('엔딩 도감 기록을 모두 지울까요?', () => { store.del(KEY.end); openDex(); }) },
+    { label:'닫기', primary:true, fn:closeModal }
+  ]);
+}
+
+/* ---------- 저장 / 불러오기 ---------- */
+function snapshot() { return JSON.stringify({ v:1, t:Date.now(), st }); }
+function autosave() { if (st && st.scene) store.set(KEY.auto, snapshot()); }
+function readSlot(key) { try { const d = JSON.parse(store.get(key)); return d && d.st && Array.isArray(d.st.lines) ? d : null; } catch (e) { return null; } }
+function labelOf(d) { const def = SCENES[d.st.scene] || ENDINGS[d.st.scene]; return (def && def.title) || d.st.scene; }
+function openSlots(mode) {
+  const rows = []; if (mode === 'load') rows.push({ key:KEY.auto, name:'자동 저장' });
+  [1,2,3].forEach(n => rows.push({ key:KEY.slot(n), name:'저장 슬롯 ' + n }));
+  const body = document.createElement('div');
+  rows.forEach(r => {
+    const d = readSlot(r.key), el = document.createElement('div'); el.className = 'slot';
+    el.innerHTML = `<div><b>${r.name}</b><small>${d ? esc(labelOf(d)) + ' · ' + new Date(d.t).toLocaleString('ko-KR') : '비어 있음'}</small></div>`;
+    const b = document.createElement('button'); b.textContent = mode === 'save' ? '저장' : '불러오기';
+    if (mode === 'load' && !d) b.disabled = true;
+    b.addEventListener('click', () => {
+      if (mode === 'save') {
+        const doSave = () => { store.set(r.key, snapshot()); toast('저장했습니다'); openSlots('save'); };
+        d ? confirmBox('이 슬롯을 덮어쓸까요?', doSave) : doSave();
+      } else { loadFrom(d); }
+    });
+    el.appendChild(b); body.appendChild(el);
+  });
+  openModal(mode === 'save' ? '저장하기' : '불러오기', body, [{ label:'닫기', primary:true, fn:closeModal }]);
+}
+function loadFrom(d) {
+  if (!d || !d.st || !d.st.lines || !d.st.flags || d.st.idx == null) { toast('저장 데이터를 읽을 수 없습니다'); return; }
+  closeModal(); st = d.st; hideScreens(); restore(); toast('불러왔습니다');
+}
+function restore() {
+  stopTyping(); hideChoices(); curBg = null; curCharKey = '';
+  setBg(st.bg || START_BG()); setChars(st.ch || []);
+  if (st.phase === 'ended') { const e = ENDINGS[st.scene]; setBg(e.bg); showEnding(st.scene, false); return; }
+  const l = st.lines[st.idx]; applyLine(l);
+  if (st.phase === 'choice' && st.choices) { showChoices(); }
+  else showLine(true);
+}
+const START_BG = () => (SCENES[START_SCENE] || {}).bg;
+
+/* ---------- 화면 전환 ---------- */
+function hideScreens() { stage.classList.remove('ending-mode'); $('#title').classList.remove('show'); $('#endScreen').classList.remove('show'); stage.classList.remove('title-mode'); }
+function goTitle() {
+  stopTyping(); closeMenu(); closeModal(); $('#endScreen').classList.remove('show'); stage.classList.remove('ending-mode');
+  stage.classList.add('title-mode'); $('#title').classList.add('show');
+  $('#tCont').hidden = !readSlot(KEY.auto);
+  setBg(TITLE_BG); setChars(TITLE_CHARS);
+}
+function startNew() {
+  closeModal(); hideScreens(); st = newState(); curBg = null; curCharKey = ''; setChars(null);
+  enterScene(START_SCENE);
+}
+
+/* ---------- 모달 / 토스트 ---------- */
+let modalOpen = false;
+function openModal(title, body, buttons) {
+  $('#panelTitle').textContent = title;
+  const pb = $('#panelBody'); pb.innerHTML = ''; typeof body === 'string' ? (pb.innerHTML = body) : pb.appendChild(body);
+  const pf = $('#panelFoot'); pf.innerHTML = '';
+  (buttons || []).forEach(b => { const el = document.createElement('button'); el.textContent = b.label; if (b.primary) el.className = 'primary'; el.addEventListener('click', b.fn); pf.appendChild(el); });
+  modal.classList.add('open'); modalOpen = true; closeMenu();
+}
+function closeModal() { modal.classList.remove('open'); modalOpen = false; }
+function confirmBox(text, yes) {
+  const prev = { title: $('#panelTitle').textContent, body: $('#panelBody').innerHTML };
+  openModal('확인', `<p style="margin:0">${esc(text)}</p>`, [
+    { label:'취소', fn:closeModal }, { label:'확인', primary:true, fn:() => { closeModal(); yes(); } }
+  ]);
+}
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800); }
+function openLog() {
+  const body = document.createElement('div');
+  (st && st.log.length ? st.log : []).forEach(l => {
+    const p = document.createElement('p'); p.className = 'logline' + (l.k === 'choice' ? ' choice-log' : '');
+    p.innerHTML = (l.s && l.k !== 'choice' ? `<b>${esc(l.s)}</b>` : (l.k === 'choice' ? '<b>▶</b>' : '')) + esc(l.t); body.appendChild(p);
+  });
+  if (!body.children.length) body.textContent = '아직 기록이 없습니다.';
+  openModal('대사 기록', body, [{ label:'닫기', primary:true, fn:closeModal }]);
+  setTimeout(() => { const pb = $('#panelBody'); pb.scrollTop = pb.scrollHeight; }, 0);
+}
+
+/* ---------- 메뉴 / 입력 ---------- */
+function closeMenu() { menuPanel.classList.remove('open'); $('#btnMenu').setAttribute('aria-expanded', 'false'); }
+$('#btnMenu').addEventListener('click', (e) => { e.stopPropagation(); const o = menuPanel.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+menuPanel.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return; const a = b.dataset.act; closeMenu();
+  if (a === 'save') openSlots('save');
+  else if (a === 'load') openSlots('load');
+  else if (a === 'log') openLog();
+  else if (a === 'dex') openDex();
+  else if (a === 'restart') confirmBox('처음부터 다시 시작할까요? (저장해 두지 않은 진행은 사라집니다)', startNew);
+  else if (a === 'title') goTitle();
+});
+$('#panelClose').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+$('#tNew').addEventListener('click', startNew);
+$('#tCont').addEventListener('click', () => loadFrom(readSlot(KEY.auto)));
+$('#tLoad').addEventListener('click', () => openSlots('load'));
+$('#tDex').addEventListener('click', openDex);
+$('#eAgain').addEventListener('click', goTitle);
+$('#eRestart').addEventListener('click', startNew);
+$('#eDex').addEventListener('click', openDex);
+
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('button, #modal, #menuPanel, .screen, #choices')) return;
+  if (menuPanel.classList.contains('open')) { closeMenu(); return; }
+  if (modalOpen || stage.classList.contains('title-mode')) return;
+  advance();
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.blur(); }, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (modalOpen) closeModal(); else closeMenu(); return; }
+  if (modalOpen || stage.classList.contains('title-mode') || !st) return;
+  if (e.target.tagName === 'BUTTON') return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); }
+  else if (st.phase === 'choice' && /^[1-9]$/.test(e.key)) choose(+e.key - 1);
+});
+
+/* ---------- 타이틀 벚꽃 ---------- */
+(() => { const box = $('#petals'); for (let i = 0; i < 16; i++) { const d = document.createElement('i'); d.className = 'petal';
+  d.style.left = (Math.random() * 100) + '%'; d.style.animationDuration = (7 + Math.random() * 7) + 's';
+  d.style.animationDelay = (-Math.random() * 12) + 's'; d.style.transform = 'scale(' + (0.7 + Math.random() * 0.9) + ')'; box.appendChild(d); } })();
+
+/* ---------- 시작 ---------- */
+goTitle();
+preload(START_SCENE);
+window.__game = { get state(){ return st; }, judgeEnding };   // 디버깅용
+})();
+</script>
+</body>
+</html>
